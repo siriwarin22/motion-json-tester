@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<ExtensionManifest Version="7.0" ExtensionBundleId="com.puppetmotion.exporter" ExtensionBundleVersion="0.1.0" ExtensionBundleName="Puppet Motion Exporter">
-  <ExtensionList><Extension Id="com.puppetmotion.exporter.panel" Version="0.1.0"/></ExtensionList>
+<ExtensionManifest Version="7.0" ExtensionBundleId="com.puppetmotion.exporter" ExtensionBundleVersion="0.2.0" ExtensionBundleName="Puppet Motion Exporter">
+  <ExtensionList><Extension Id="com.puppetmotion.exporter.panel" Version="0.2.0"/></ExtensionList>
   <ExecutionEnvironment>
     <HostList><Host Name="AEFT" Version="[16.0,99.9]"/></HostList>
     <LocaleList><Locale Code="All"/></LocaleList>

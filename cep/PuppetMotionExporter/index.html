@@ -1,13 +1,19 @@
 <!doctype html>
 <html><head><meta charset="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="css/panel.css"><title>Puppet Motion Exporter</title></head>
+<link rel="stylesheet" href="css/panel.css"><title>Puppet Motion Exporter</title><style>.mode-tabs{display:flex;flex-direction:column;gap:8px}.mode-option{display:flex;gap:9px;align-items:flex-start;padding:10px;border:1px solid #3a4150;border-radius:8px;background:#1b1f27;cursor:pointer}.mode-option:has(input:checked){border-color:#6380ff;background:#252d43}.mode-option input{margin:2px 0 0;accent-color:#6380ff}.mode-option span{display:flex;flex-direction:column;gap:3px}.mode-option b{font-size:11px}.mode-option small{font-size:10px;color:#9ca6b9}.mode-help{font-size:10px;line-height:1.5;color:#aab4c5;margin-top:10px}</style></head>
 <body>
 <header><div class="brand"><div class="mark">PM</div><div><h1>Puppet Motion</h1><p>AFTER EFFECTS EXPORTER</p></div></div><span class="version">BETA 0.1</span></header>
 <main>
 <section class="card"><div class="section-title">COMPOSITION</div><div id="compName" class="comp-name">Checking active composition…</div><div id="compMeta" class="muted">Select a composition in After Effects.</div><button id="refresh" class="secondary">↻ &nbsp; Refresh composition</button></section>
-<section class="card"><div class="section-title">EXPORT SETTINGS</div><div class="setting"><label>Range</label><span>Work Area (or full comp if no work area)</span></div><div class="setting"><label>Output</label><span>Single JSON · PNG Alpha frames</span></div><div class="setting"><label>Transparency</label><span class="green">● &nbsp; RGB + Alpha</span></div></section>
-<section class="export-card"><button id="export" class="primary" disabled>EXPORT PUPPET JSON <span>→</span></button><div id="status" class="status">Ready. Select a composition to begin.</div><div class="progress"><div id="progressFill"></div></div></section>
-<div class="note">Puppet deformation is preserved as rendered transparent frames. PNG frames are created automatically as temporary files and embedded in the JSON.</div>
+<section class="card"><div class="section-title">EXPORT MODE</div>
+<div class="mode-tabs">
+<label class="mode-option"><input type="radio" name="mode" value="auto" checked><span><b>Auto</b><small>เลือกวิธีตามงานที่ต้องการ</small></span></label>
+<label class="mode-option"><input type="radio" name="mode" value="lottie"><span><b>Standard Lottie JSON</b><small>Vector / Shape / Text / Keyframes</small></span></label>
+<label class="mode-option"><input type="radio" name="mode" value="puppet"><span><b>Puppet Motion JSON</b><small>Render เป็นเฟรมโปร่งใส เก็บการเคลื่อนไหวที่ Lottie ไม่รองรับ</small></span></label>
+</div><div id="modeHelp" class="mode-help">Auto: ใช้ Standard Lottie ผ่าน Bodymovin เมื่อเลือกโหมด Lottie หรือใช้ Puppet JSON สำหรับการเคลื่อนไหวแบบ Deformation</div></section>
+<section class="card"><div class="section-title">EXPORT SETTINGS</div><div class="setting"><label>Range</label><span>Work Area (or full comp if no work area)</span></div><div class="setting"><label>Output</label><span id="outputType">JSON · Auto mode</span></div><div class="setting"><label>Transparency</label><span class="green">● &nbsp; RGB + Alpha</span></div></section>
+<section class="export-card"><button id="export" class="primary" disabled>EXPORT JSON <span>→</span></button><button id="openBodymovin" class="secondary" type="button">Open Bodymovin for Standard Lottie</button><div id="status" class="status">Ready. Select a composition to begin.</div><div class="progress"><div id="progressFill"></div></div></section>
+<div class="note">Standard Lottie JSON uses the Bodymovin exporter for vector-based animations. Puppet Motion JSON renders transparent frames internally and embeds them in one JSON file. Effects or features unsupported by Lottie should use Puppet mode.</div>
 </main>
 <script src="js/main.js"></script></body></html>

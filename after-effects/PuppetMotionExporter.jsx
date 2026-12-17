@@ -60,7 +60,7 @@ then open it from Window > Puppet Motion Exporter.
     var outDir = outFile.parent;
     var renderFolder = new Folder(outDir.fsName + "/.PuppetMotionTemp_" + (new Date().getTime()));
     if (!renderFolder.create()) throw new Error("Cannot create temporary render folder beside output JSON.");
-    var rqItem = null, undo = false;
+    var rqItem = null, previousRenderStates = [];
     function b64(bin) {
       var chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
       var out = "", i = 0, c1, c2, c3;
@@ -82,12 +82,23 @@ then open it from Window > Puppet Motion Exporter.
     }
     function esc(s) { return String(s).replace(/\\/g,"\\\\").replace(/"/g,'\\"').replace(/\r/g,"\\r").replace(/\n/g,"\\n"); }
     function cleanup() {
+      for (var rs=0;rs<previousRenderStates.length;rs++) {
+        try { previousRenderStates[rs].item.render = previousRenderStates[rs].render; } catch (_) {}
+      }
+      previousRenderStates = [];
       try { if (rqItem) rqItem.remove(); } catch (_) {}
       try { var fs = renderFolder.getFiles(); for (var j=0;j<fs.length;j++) if (fs[j] instanceof File) fs[j].remove(); } catch (_) {}
       try { renderFolder.remove(); } catch (_) {}
     }
     try {
       report("Preparing composition render...");
+      // Temporarily disable existing queued items: renderQueue.render()
+      // renders all enabled queue items, not only the item created here.
+      for (var q=1;q<=app.project.renderQueue.numItems;q++) {
+        var existing = app.project.renderQueue.item(q);
+        previousRenderStates.push({item:existing, render:existing.render});
+        existing.render = false;
+      }
       rqItem = app.project.renderQueue.items.add(comp);
       var start = comp.workAreaDuration > 0 ? comp.workAreaStart : 0;
       var duration = comp.workAreaDuration > 0 ? comp.workAreaDuration : comp.duration;
@@ -106,6 +117,10 @@ then open it from Window > Puppet Motion Exporter.
       rqItem.render = true;
       report("Rendering Puppet frames in After Effects...");
       app.project.renderQueue.render();
+      for (var rs=0;rs<previousRenderStates.length;rs++) {
+        try { previousRenderStates[rs].item.render = previousRenderStates[rs].render; } catch (_) {}
+      }
+      previousRenderStates = [];
       var frames = renderFolder.getFiles(function (f) { return f instanceof File && /\.png$/i.test(f.name); });
       frames.sort(function (a,b) {
         var na=a.name.match(/(\d+)(?=\.png$)/i), nb=b.name.match(/(\d+)(?=\.png$)/i);

@@ -12,9 +12,10 @@
  $("export").addEventListener("click",function(){
    if(!window.cep||!window.cep.fs){$("status").textContent="CEP file dialog is unavailable.";return;}
    var save=window.cep.fs.showSaveDialogEx("Save Puppet Motion JSON","","JSON file","puppet-animation.json");
-   if(!save||save.err!==0||!save.data||!save.data.length)return;
-   var path=save.data[0];
-   if(!/\\.json$/i.test(path))path+=".json";
+   if(!save||save.err!==0||!save.data)return;
+   var path=(typeof save.data==="string")?save.data:save.data[0];
+   if(!path)return;
+   if(!/\.json$/i.test(path))path+=".json";
    $("export").disabled=true;$("status").textContent="Rendering composition… this may take a while.";$("progressFill").style.width="25%";
    var escaped=path.replace(/\\/g,"\\\\").replace(/'/g,"\\'");
    evalHost("puppetMotionExportJSON('"+escaped+"')",function(result){

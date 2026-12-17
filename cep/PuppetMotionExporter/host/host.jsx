@@ -69,7 +69,7 @@ function puppetMotionExportJSON(outputPath) {
         om=rqItem.outputModule(1);
         var channels="";
         try { channels=String(om.getSetting("Channels")); } catch(e) {}
-        if(!/RGB\\s*\\+\\s*Alpha/i.test(channels)) throw new Error("Puppet PNG Alpha template must use Channels: RGB + Alpha.");
+        if(!/RGB\s*\+\s*Alpha/i.test(channels)) throw new Error("Puppet PNG Alpha template must use Channels: RGB + Alpha.");
         om.file=new File(tempFolder.fsName+"/puppet-frame.png");
         rqItem.render=true;
         queue.render();

@@ -69,7 +69,29 @@ $('previewScaleNumber').addEventListener('change',e=>setPreviewScale(e.target.va
 $('previewFit').addEventListener('click',()=>setPreviewScale(100));
 let previewOffsetX=0,previewOffsetY=0;
 function setPreviewOffset(x,y){previewOffsetX=x;previewOffsetY=y;$('stage').style.setProperty('--drag-x',x+'px');$('stage').style.setProperty('--drag-y',y+'px')}
-$('centerPreview').addEventListener('click',()=>setPreviewOffset(0,0));
+
+async function centerPreviewContent(){
+ try{
+  const d=JSON.parse($('json').value);
+  if(d.format==='puppet-motion'&&Array.isArray(d.frames)&&d.frames.length){
+   const index=Math.max(0,Math.min(d.frames.length-1,Number($('scrub').value)||0));
+   const im=new Image();
+   await new Promise((resolve,reject)=>{im.onload=resolve;im.onerror=()=>reject(Error('อ่านเฟรมเพื่อจัดกึ่งกลางไม่สำเร็จ'));im.src=d.frames[index].data});
+   const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;
+   const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(im,0,0);
+   const pixels=ctx.getImageData(0,0,c.width,c.height).data;let minX=c.width,minY=c.height,maxX=-1,maxY=-1;
+   for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(pixels[(y*c.width+x)*4+3]>8){if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y}
+   if(maxX>=minX){
+    const canvas=$('animation').querySelector('canvas'),scaleX=(canvas?.clientWidth||$('stage').clientWidth)/c.width,scaleY=(canvas?.clientHeight||$('stage').clientHeight)/c.height;
+    setPreviewOffset(((c.width/2)-(minX+maxX)/2)*scaleX,((c.height/2)-(minY+maxY)/2)*scaleY);
+    return;
+   }
+  }
+  setPreviewOffset(0,0);
+ }catch(e){msg('จัดกึ่งกลางไม่สำเร็จ: '+e.message,true)}
+}
+$('centerPreview').addEventListener('click',centerPreviewContent);
+
 (function enableDragPosition(){
  const target=$('animation');let active=false,startX=0,startY=0,baseX=0,baseY=0;
  target.addEventListener('pointerdown',e=>{

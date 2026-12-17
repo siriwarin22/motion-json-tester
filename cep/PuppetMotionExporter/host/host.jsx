@@ -79,9 +79,9 @@ function puppetMotionExportJSON(outputPath) {
         }
         oldStates=[];
 
-        var frames=tempFolder.getFiles(function(f){return f instanceof File && /\\.png$/i.test(f.name);});
+        var frames=tempFolder.getFiles(function(f){return f instanceof File && /\.png$/i.test(f.name);});
         frames.sort(function(a,b){
-            var ma=a.name.match(/(\\d+)(?=\\.png$)/i), mb=b.name.match(/(\\d+)(?=\\.png$)/i);
+            var ma=a.name.match(/(\\d+)(?=\.png$)/i), mb=b.name.match(/(\\d+)(?=\.png$)/i);
             return (ma?parseInt(ma[1],10):0)-(mb?parseInt(mb[1],10):0);
         });
         if(!frames.length) throw new Error("No PNG frames were rendered.");
@@ -105,4 +105,12 @@ function puppetMotionExportJSON(outputPath) {
         cleanup();
         return "ERROR: "+err.toString();
     }
+}
+
+/* Host-side Save dialog avoids CEP fs dialog return-code differences. */
+function puppetMotionExportWithDialog() {
+    var target = File.saveDialog("Save Puppet Motion JSON", "JSON:*.json");
+    if (!target) return "CANCELLED: Save dialog was cancelled.";
+    if (!/\.json$/i.test(target.name)) target = new File(target.fsName + ".json");
+    return puppetMotionExportJSON(target.fsName);
 }

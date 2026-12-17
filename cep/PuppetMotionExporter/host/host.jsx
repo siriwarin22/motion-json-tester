@@ -74,7 +74,7 @@ function puppetMotionExportJSON(outputPath) {
         // The user-created template was verified in AE's Output Module UI.
         // getSetting("Channels") is inconsistent across AE versions/locales,
         // so do not reject a valid template based on its scripting string.
-        om.file=new File(tempFolder.fsName+"/puppet-frame.png");
+        om.file=new File(tempFolder.fsName+"/puppet-frame_[#####].png");
         rqItem.render=true;
         queue.render();
 
@@ -85,10 +85,10 @@ function puppetMotionExportJSON(outputPath) {
 
         var frames=tempFolder.getFiles(function(f){return f instanceof File && /\.png$/i.test(f.name);});
         frames.sort(function(a,b){
-            var ma=a.name.match(/(\\d+)(?=\.png$)/i), mb=b.name.match(/(\\d+)(?=\.png$)/i);
+            var ma=a.name.match(/(\d+)(?=\.png$)/i), mb=b.name.match(/(\d+)(?=\.png$)/i);
             return (ma?parseInt(ma[1],10):0)-(mb?parseInt(mb[1],10):0);
         });
-        if(!frames.length) throw new Error("No PNG frames were rendered.");
+        if(!frames.length) {\n            var detail="No PNG frames were rendered. Render Queue status: "+rqItem.status+". Output path: "+om.file.fsName;\n            throw new Error(detail);\n        }
         var fps=comp.frameRate;
         var result='{"format":"puppet-motion","version":1,"composition":{"name":"'+jsonEscape(comp.name)+'","width":'+comp.width+',"height":'+comp.height+',"frameRate":'+fps+',"duration":'+(frames.length/fps)+',"startTime":'+start+'},"frames":[';
         for(var f=0;f<frames.length;f++) {

@@ -89,7 +89,15 @@ function puppetMotionExportJSON(outputPath) {
             return (ma?parseInt(ma[1],10):0)-(mb?parseInt(mb[1],10):0);
         });
         if(!frames.length) {
-            var detail="No PNG frames were rendered. Render Queue status: "+rqItem.status+". Output path: "+om.file.fsName;
+            var allFiles=tempFolder.getFiles();
+            var names=[];
+            for(var z=0;z<allFiles.length;z++) names.push(allFiles[z].name);
+            var detail="No PNG frames were detected. Render Queue status: "+rqItem.status+
+                ". Output Module: "+om.name+
+                ". Expected sequence: "+om.file.fsName+
+                ". Temp folder: "+tempFolder.fsName+
+                ". Files found: "+(names.length?names.join(", "):"(none)")+
+                ". Check the Render Queue for a failed item or Output Module error.";
             throw new Error(detail);
         }
         var fps=comp.frameRate;

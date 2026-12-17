@@ -46,8 +46,12 @@ function puppetMotionExportJSON(outputPath) {
         // Only render the new item; preserve all pre-existing queue states.
         for (var n=1; n<=queue.numItems; n++) {
             var item=queue.item(n);
-            oldStates.push({item:item,render:item.render});
-            item.render=false;
+            // Only QUEUED items allow changing the render flag. Completed,
+            // stopped, or currently rendering queue items must be left alone.
+            if (item.status === RQItemStatus.QUEUED) {
+                oldStates.push({item:item,render:item.render});
+                item.render=false;
+            }
         }
         rqItem=queue.items.add(comp);
         var start=comp.workAreaDuration>0?comp.workAreaStart:0;

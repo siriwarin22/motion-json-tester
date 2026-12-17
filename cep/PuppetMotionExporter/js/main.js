@@ -10,20 +10,29 @@
  }
  $("refresh").addEventListener("click",refresh);
  $("export").addEventListener("click",function(){
-   if(!window.cep||!window.cep.fs){$("status").textContent="CEP file dialog is unavailable.";return;}
-   var save=window.cep.fs.showSaveDialogEx("Save Puppet Motion JSON","","JSON file","puppet-animation.json");
-   if(!save||save.err!==0||!save.data)return;
-   var path=(typeof save.data==="string")?save.data:save.data[0];
-   if(!path)return;
-   if(!/\.json$/i.test(path))path+=".json";
-   $("export").disabled=true;$("status").textContent="Rendering composition… this may take a while.";$("progressFill").style.width="25%";
+   var status=$("status"), button=$("export"), progress=$("progressFill");
+   if(!window.__adobe_cep__){status.textContent="CEP bridge unavailable. Restart After Effects and reopen the panel.";return;}
+   if(!window.cep||!window.cep.fs||!window.cep.fs.showSaveDialogEx){status.textContent="CEP save dialog API is unavailable in this After Effects version.";return;}
+   // CEP signature: showSaveDialogEx(isFolder, title, initialPath, fileTypes, defaultName)
+   var save;
+   try { save=window.cep.fs.showSaveDialogEx(false,"Save Puppet Motion JSON","",["json"],"puppet-animation.json"); }
+   catch(dialogError){status.textContent="Could not open Save dialog: "+dialogError.toString();return;}
+   if(!save){status.textContent="Save dialog returned no result.";return;}
+   if(save.err!==0){status.textContent="Save cancelled or failed (CEP code "+save.err+").";return;}
+   var path=(typeof save.data==="string")?save.data:(save.data&&save.data.length?save.data[0]:"");
+   if(!path){status.textContent="No output file selected.";return;}
+   if(!/\\.json$/i.test(path))path+=".json";
+   button.disabled=true;
+   status.textContent="Starting After Effects render…";
+   progress.style.width="12%";
    var escaped=path.replace(/\\/g,"\\\\").replace(/'/g,"\\'");
    evalHost("puppetMotionExportJSON('"+escaped+"')",function(result){
-     $("progressFill").style.width=result.indexOf("SUCCESS:")===0?"100%":"0%";
-     $("status").textContent=result||"Export finished.";
-     $("export").disabled=false;
+     result=String(result||"No response from After Effects host script.");
+     progress.style.width=result.indexOf("SUCCESS:")===0?"100%":"0%";
+     status.textContent=result;
+     button.disabled=false;
    });
- });
+ });;
  refresh();
  setInterval(refresh,2500);
 })();

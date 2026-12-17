@@ -129,3 +129,18 @@ function puppetMotionExportWithDialog() {
     if (!/\.json$/i.test(target.name)) target = new File(target.fsName + ".json");
     return puppetMotionExportJSON(target.fsName);
 }
+
+/* Open the installed Bodymovin panel for standards-compliant Lottie JSON export. */
+function puppetMotionOpenBodymovin() {
+    var names = ["Bodymovin", "bodymovin", "Bodymovin.jsx"];
+    for (var i=0; i<names.length; i++) {
+        try {
+            var commandId = app.findMenuCommandId(names[i]);
+            if (commandId && commandId > 0) {
+                app.executeCommand(commandId);
+                return "SUCCESS: Bodymovin panel command was launched. Select the composition and render JSON in Bodymovin.";
+            }
+        } catch (e) {}
+    }
+    return "ERROR: Bodymovin panel was not found. Install/enable the Bodymovin extension, restart After Effects, then choose Window > Extensions > Bodymovin.";
+}

@@ -31,3 +31,9 @@ Lottie / Bodymovin JSON. Animations that reference external image assets may req
 ## Deploy
 
 This repository includes a GitHub Actions workflow that publishes the root of the `main` branch to GitHub Pages whenever changes are pushed.
+
+## After Effects Puppet export (experimental)
+
+The repository includes an experimental After Effects script at `after-effects/PuppetMotionExporter.jsx`. It renders the selected composition automatically to a temporary transparent PNG sequence and packages those frames into one `puppet-motion` JSON file. The tester can preview this JSON format.
+
+See [Puppet Motion JSON exporter instructions](docs/puppet-motion-json.md). This preserves the rendered look of Puppet deformation; it does not export an editable Puppet mesh.

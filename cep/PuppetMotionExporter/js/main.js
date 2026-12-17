@@ -21,7 +21,7 @@
    if(save.err!==0){status.textContent="Save cancelled or failed (CEP code "+save.err+").";return;}
    var path=(typeof save.data==="string")?save.data:(save.data&&save.data.length?save.data[0]:"");
    if(!path){status.textContent="No output file selected.";return;}
-   if(!/\\.json$/i.test(path))path+=".json";
+   if(!/\.json$/i.test(path))path+=".json";
    button.disabled=true;
    status.textContent="Starting After Effects render…";
    progress.style.width="12%";
@@ -32,7 +32,7 @@
      status.textContent=result;
      button.disabled=false;
    });
- });;
+ });
  refresh();
  setInterval(refresh,2500);
 })();

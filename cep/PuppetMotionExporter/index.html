@@ -1,0 +1,13 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="css/panel.css"><title>Puppet Motion Exporter</title></head>
+<body>
+<header><div class="brand"><div class="mark">PM</div><div><h1>Puppet Motion</h1><p>AFTER EFFECTS EXPORTER</p></div></div><span class="version">BETA 0.1</span></header>
+<main>
+<section class="card"><div class="section-title">COMPOSITION</div><div id="compName" class="comp-name">Checking active composition…</div><div id="compMeta" class="muted">Select a composition in After Effects.</div><button id="refresh" class="secondary">↻ &nbsp; Refresh composition</button></section>
+<section class="card"><div class="section-title">EXPORT SETTINGS</div><div class="setting"><label>Range</label><span>Work Area (or full comp if no work area)</span></div><div class="setting"><label>Output</label><span>Single JSON · PNG Alpha frames</span></div><div class="setting"><label>Transparency</label><span class="green">● &nbsp; RGB + Alpha</span></div></section>
+<section class="export-card"><button id="export" class="primary" disabled>EXPORT PUPPET JSON <span>→</span></button><div id="status" class="status">Ready. Select a composition to begin.</div><div class="progress"><div id="progressFill"></div></div></section>
+<div class="note">Puppet deformation is preserved as rendered transparent frames. PNG frames are created automatically as temporary files and embedded in the JSON.</div>
+</main>
+<script src="js/main.js"></script></body></html>

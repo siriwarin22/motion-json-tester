@@ -1,27 +1,26 @@
-# Puppet Motion JSON (MVP)
+# Puppet Motion Exporter
 
-This exporter preserves the **rendered appearance** of an After Effects Puppet animation. It does not extract AE's internal Puppet mesh or turn it into editable vector geometry.
+## Install the dockable panel (macOS)
 
-## Export from After Effects
+1. Download [PuppetMotionExporter.jsx](../after-effects/PuppetMotionExporter.jsx).
+2. In After Effects, choose **File → Scripts → Install ScriptUI Panel...** if this command is available. Otherwise copy the file into:
+   `/Applications/Adobe After Effects <version>/Scripts/ScriptUI Panels/`
+3. Restart After Effects.
+4. Open **Window → Puppet Motion Exporter**.
+5. Select a composition, click **Refresh active composition**, then click **EXPORT PUPPET JSON** and choose where to save it.
 
-1. Open the project and select the composition.
-2. In After Effects, choose **File → Scripts → Run Script File…**
-3. Select `PuppetMotionExporter.jsx`.
-4. Choose the destination JSON file and a temporary render folder.
-5. The script renders the composition automatically using a PNG sequence output module with alpha, embeds each frame as a Base64 data URL in one JSON file, and removes the temporary frame files.
+The panel is designed for a simple, Bodymovin-style workflow: select comp → export. It creates and removes its temporary render folder automatically.
 
-No manual PNG export or frame-by-frame work is required. The PNG frames are an internal intermediate so the original Puppet deformation is preserved pixel-for-pixel.
+## One-time alpha setup
 
-## JSON structure
+The exporter needs an Output Module template whose actual Channels setting is **RGB + Alpha**. If the panel reports that none exists, create one in After Effects' Output Module Templates. Choose PNG Sequence, RGB + Alpha, Millions of Colors+, and Straight (Unmatted), then save the template. The script detects the setting rather than depending on the template's name.
 
-- `format`: `puppet-motion`
-- `composition`: width, height, frameRate, duration, startTime
-- `frames[]`: sequential frame index, time, MIME type, Base64 PNG data URL
+## Open the exported JSON
 
-## Important limitations
+Open [Motion JSON Tester](https://siriwarin22.github.io/motion-json-tester/) and upload the exported JSON. The tester recognizes the `puppet-motion` format and previews its frames.
 
-- This is a raster-frame animation format, not Lottie and not an editable Puppet mesh.
-- JSON files can be very large because each frame is embedded as Base64.
-- Transparency depends on an installed output-module template that supports PNG sequence + Alpha.
-- The exporter uses the active composition's work area when one is set; otherwise it uses the full composition.
-- Test on a short composition first. A future iteration should add image compression, atlas packing, progress UI, and a runtime importer in Motion JSON Tester.
+## What this format preserves
+
+It preserves the rendered appearance of the Puppet animation, including deformation and transparency, by rendering frames automatically inside After Effects and embedding them as Base64 PNG data in one JSON file. You do not manually export or manage PNG frames.
+
+This is a raster-frame animation format, not an editable Puppet mesh or a Lottie-compatible vector animation. JSON size can be large. The current prototype still requires an After Effects PNG Sequence output template with RGB + Alpha.

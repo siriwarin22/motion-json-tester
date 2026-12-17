@@ -126,15 +126,7 @@ function puppetMotionExportJSON(outputPath, outputMode) {
                 result+='{"index":'+f+',"time":'+(f/fps)+',"mime":"image/png","data":"data:image/png;base64,'+base64(raw)+'"}';
             }
             result+="]}";
-        }'{"format":"puppet-motion","version":1,"composition":{"name":"'+jsonEscape(comp.name)+'","width":'+comp.width+',"height":'+comp.height+',"frameRate":'+fps+',"duration":'+(frames.length/fps)+',"startTime":'+start+'},"frames":[';
-        for(var f=0;f<frames.length;f++) {
-            if(f) result+=",";
-            frames[f].encoding="BINARY";
-            if(!frames[f].open("r")) throw new Error("Cannot read rendered frame "+frames[f].name);
-            var raw=frames[f].read(); frames[f].close();
-            result+='{"index":'+f+',"time":'+(f/fps)+',"mime":"image/png","data":"data:image/png;base64,'+base64(raw)+'"}';
         }
-        result+="]}";
         outputFile.encoding="UTF-8";
         if(!outputFile.open("w")) throw new Error("Cannot write JSON output.");
         outputFile.write(result);

@@ -52,7 +52,20 @@ then open it from Window > Puppet Motion Exporter.
       }
     };
     refreshComp();
-    win.onResizing = win.onResize = function () { this.layout.resize(); };
+    // Force ScriptUI to calculate and paint all controls in both docked
+    // panels and floating palettes. Some macOS AE builds otherwise show
+    // an empty dark window until a resize event occurs.
+    win.minimumSize = [300, 260];
+    win.preferredSize = [360, 320];
+    win.layout.orientation = "column";
+    win.layout.alignChildren = ["fill", "top"];
+    win.layout.spacing = 10;
+    win.layout.margins = 14;
+    win.layout.layout(true);
+    win.layout.resize();
+    win.onResizing = win.onResize = function () {
+      this.layout.resize();
+    };
     return win;
   }
 

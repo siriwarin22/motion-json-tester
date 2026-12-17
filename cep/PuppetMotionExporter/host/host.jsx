@@ -103,19 +103,20 @@ function puppetMotionExportJSON(outputPath, outputMode) {
         var fps=comp.frameRate;
         var result;
         if (outputMode === "lottie") {
-            var assets=[], layers=[];
+            var assetsJson="", layersJson="";
             for (var lf=0; lf<frames.length; lf++) {
+                if (lf) { assetsJson+=","; layersJson+=","; }
                 frames[lf].encoding="BINARY";
                 if (!frames[lf].open("r")) throw new Error("Cannot read rendered frame "+frames[lf].name);
                 var imageData=frames[lf].read(); frames[lf].close();
                 var imageId="puppet_frame_"+lf;
-                assets.push({id:imageId,w:comp.width,h:comp.height,u:"",p:"data:image/png;base64,"+base64(imageData),e:1});
-                layers.push({ddd:0,ind:lf+1,ty:2,nm:"Puppet frame "+(lf+1),refId:imageId,sr:1,
-                    ks:{o:{a:0,k:100},r:{a:0,k:0},p:{a:0,k:[comp.width/2,comp.height/2,0]},a:{a:0,k:[comp.width/2,comp.height/2,0]},s:{a:0,k:[100,100,100]}},
-                    ao:0,ip:lf,op:lf+1,st:0,bm:0});
+                assetsJson+='{"id":"'+imageId+'","w":'+comp.width+',"h":'+comp.height+',"u":"","p":"data:image/png;base64,'+base64(imageData)+'","e":1}';
+                layersJson+='{"ddd":0,"ind":'+(lf+1)+',"ty":2,"nm":"Puppet frame '+(lf+1)+'","refId":"'+imageId+'","sr":1,'+
+                    '"ks":{"o":{"a":0,"k":100},"r":{"a":0,"k":0},"p":{"a":0,"k":['+(comp.width/2)+','+(comp.height/2)+',0]},"a":{"a":0,"k":['+(comp.width/2)+','+(comp.height/2)+',0]},"s":{"a":0,"k":[100,100,100]}},'+
+                    '"ao":0,"ip":'+lf+',"op":'+(lf+1)+',"st":0,"bm":0}';
             }
-            result=JSON.stringify({v:"5.7.4",fr:fps,ip:0,op:frames.length,w:comp.width,h:comp.height,
-                nm:comp.name+" - Puppet Lottie Image Sequence",ddd:0,assets:assets,layers:layers,markers:[]});
+            result='{"v":"5.7.4","fr":'+fps+',"ip":0,"op":'+frames.length+',"w":'+comp.width+',"h":'+comp.height+
+                ',"nm":"'+jsonEscape(comp.name)+' - Puppet Lottie Image Sequence","ddd":0,"assets":['+assetsJson+'],"layers":['+layersJson+'],"markers":[]}';
         } else {
             result='{"format":"puppet-motion","version":1,"composition":{"name":"'+jsonEscape(comp.name)+'","width":'+comp.width+',"height":'+comp.height+',"frameRate":'+fps+',"duration":'+(frames.length/fps)+',"startTime":'+start+'},"frames":[';
             for(var f=0;f<frames.length;f++) {

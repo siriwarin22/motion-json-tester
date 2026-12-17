@@ -62,12 +62,27 @@ Run: File > Scripts > Run Script File...
     rqItem.timeSpanStart = comp.workAreaDuration > 0 ? comp.workAreaStart : 0;
     rqItem.timeSpanDuration = comp.workAreaDuration > 0 ? comp.workAreaDuration : comp.duration;
     var om = rqItem.outputModule(1);
-    var names = om.templates, chosen = "";
+    var names = om.templates, chosen = "", alphaOK = false, channelValue = "";
+    // Template names are user-defined/localized. Try every PNG template, then
+    // inspect its actual Channels setting instead of relying on the template name.
     for (var i=0;i<names.length;i++) {
-      if (/png/i.test(names[i]) && /alpha|rgb\+alpha/i.test(names[i])) { chosen = names[i]; break; }
+      if (/png/i.test(names[i])) {
+        om.applyTemplate(names[i]);
+        om = rqItem.outputModule(1); // reacquire after applying a template
+        try { channelValue = String(om.getSetting("Channels")); } catch (_) { channelValue = ""; }
+        if (/RGB\s*\+\s*Alpha/i.test(channelValue)) {
+          chosen = names[i]; alphaOK = true; break;
+        }
+      }
     }
-    if (!chosen) throw new Error("No PNG sequence output template with Alpha was found. Enable/install a PNG Sequence + Alpha output-module template, then run the exporter again.");
-    om.applyTemplate(chosen);
+    if (!alphaOK) throw new Error(
+      "After Effects does not have a PNG Sequence output-module template with RGB + Alpha. " +
+      "Create one first: Edit > Templates > Output Module > New, set Format = PNG Sequence, " +
+      "Channels = RGB + Alpha, Depth = Millions of Colors+, Color = Straight (Unmatted), " +
+      "save it as 'Puppet PNG Alpha', then run this exporter again. " +
+      "After Effects scripting cannot reliably change Format/Channels/Depth/Color itself."
+    );
+    om = rqItem.outputModule(1);
     om.file = new File(renderFolder.fsName + "/puppet-frame.png");
     rqItem.render = true;
 

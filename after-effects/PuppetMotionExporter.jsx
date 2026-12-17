@@ -66,8 +66,7 @@ Run: File > Scripts > Run Script File...
     for (var i=0;i<names.length;i++) {
       if (/png/i.test(names[i]) && /alpha|rgb\+alpha/i.test(names[i])) { chosen = names[i]; break; }
     }
-    if (!chosen) for (var k=0;k<names.length;k++) if (/png sequence/i.test(names[k])) { chosen = names[k]; break; }
-    if (!chosen) throw new Error("No PNG sequence output template found. Install/enable a PNG sequence output module with Alpha support.");
+    if (!chosen) throw new Error("No PNG sequence output template with Alpha was found. Enable/install a PNG Sequence + Alpha output-module template, then run the exporter again.");
     om.applyTemplate(chosen);
     om.file = new File(renderFolder.fsName + "/puppet-frame.png");
     rqItem.render = true;

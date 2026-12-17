@@ -3,7 +3,7 @@
   Renders the selected After Effects composition to an alpha PNG sequence
   internally, then packages frames into a single puppet-motion JSON file.
 */
-function puppetMotionExportJSON(outputPath) {
+function puppetMotionExportJSON(outputPath, outputMode) {
     var comp = app.project ? app.project.activeItem : null;
     if (!(comp instanceof CompItem)) return "ERROR: Select a composition first.";
     var outputFile = new File(outputPath);
@@ -101,7 +101,32 @@ function puppetMotionExportJSON(outputPath) {
             throw new Error(detail);
         }
         var fps=comp.frameRate;
-        var result='{"format":"puppet-motion","version":1,"composition":{"name":"'+jsonEscape(comp.name)+'","width":'+comp.width+',"height":'+comp.height+',"frameRate":'+fps+',"duration":'+(frames.length/fps)+',"startTime":'+start+'},"frames":[';
+        var result;
+        if (outputMode === "lottie") {
+            var assets=[], layers=[];
+            for (var lf=0; lf<frames.length; lf++) {
+                frames[lf].encoding="BINARY";
+                if (!frames[lf].open("r")) throw new Error("Cannot read rendered frame "+frames[lf].name);
+                var imageData=frames[lf].read(); frames[lf].close();
+                var imageId="puppet_frame_"+lf;
+                assets.push({id:imageId,w:comp.width,h:comp.height,u:"",p:"data:image/png;base64,"+base64(imageData),e:1});
+                layers.push({ddd:0,ind:lf+1,ty:2,nm:"Puppet frame "+(lf+1),refId:imageId,sr:1,
+                    ks:{o:{a:0,k:100},r:{a:0,k:0},p:{a:0,k:[comp.width/2,comp.height/2,0]},a:{a:0,k:[comp.width/2,comp.height/2,0]},s:{a:0,k:[100,100,100]}},
+                    ao:0,ip:lf,op:lf+1,st:0,bm:0});
+            }
+            result=JSON.stringify({v:"5.7.4",fr:fps,ip:0,op:frames.length,w:comp.width,h:comp.height,
+                nm:comp.name+" - Puppet Lottie Image Sequence",ddd:0,assets:assets,layers:layers,markers:[]});
+        } else {
+            result='{"format":"puppet-motion","version":1,"composition":{"name":"'+jsonEscape(comp.name)+'","width":'+comp.width+',"height":'+comp.height+',"frameRate":'+fps+',"duration":'+(frames.length/fps)+',"startTime":'+start+'},"frames":[';
+            for(var f=0;f<frames.length;f++) {
+                if(f) result+=",";
+                frames[f].encoding="BINARY";
+                if(!frames[f].open("r")) throw new Error("Cannot read rendered frame "+frames[f].name);
+                var raw=frames[f].read(); frames[f].close();
+                result+='{"index":'+f+',"time":'+(f/fps)+',"mime":"image/png","data":"data:image/png;base64,'+base64(raw)+'"}';
+            }
+            result+="]}";
+        }'{"format":"puppet-motion","version":1,"composition":{"name":"'+jsonEscape(comp.name)+'","width":'+comp.width+',"height":'+comp.height+',"frameRate":'+fps+',"duration":'+(frames.length/fps)+',"startTime":'+start+'},"frames":[';
         for(var f=0;f<frames.length;f++) {
             if(f) result+=",";
             frames[f].encoding="BINARY";
@@ -123,11 +148,12 @@ function puppetMotionExportJSON(outputPath) {
 }
 
 /* Host-side Save dialog avoids CEP fs dialog return-code differences. */
-function puppetMotionExportWithDialog() {
-    var target = File.saveDialog("Save Puppet Motion JSON", "JSON:*.json");
+function puppetMotionExportWithDialog(outputMode) {
+    var title = outputMode === "lottie" ? "Save Puppet Lottie JSON" : "Save Puppet Motion JSON";
+    var target = File.saveDialog(title, "JSON:*.json");
     if (!target) return "CANCELLED: Save dialog was cancelled.";
     if (!/\.json$/i.test(target.name)) target = new File(target.fsName + ".json");
-    return puppetMotionExportJSON(target.fsName);
+    return puppetMotionExportJSON(target.fsName, outputMode);
 }
 
 /* Open the installed Bodymovin panel for standards-compliant Lottie JSON export. */

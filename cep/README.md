@@ -1,6 +1,6 @@
 # Puppet Motion Exporter — CEP Panel (Beta)
 
-A Bodymovin-style After Effects panel. It exports the selected composition's rendered Puppet result into one `puppet-motion` JSON file with embedded Base64 PNG frames and transparency.
+A dual-mode After Effects JSON exporter. Use **Standard Lottie JSON** through the Bodymovin extension for vector/keyframe animation, or **Puppet Motion JSON** for rendered transparent frames when deformation is not represented by Lottie.
 
 ## Install on macOS
 
@@ -14,6 +14,13 @@ A Bodymovin-style After Effects panel. It exports the selected composition's ren
 The installer copies the CEP extension into:
 `~/Library/Application Support/Adobe/CEP/extensions/PuppetMotionExporter`
 and enables CEP PlayerDebugMode for common CEP runtime versions.
+
+## Export modes
+
+- **Auto / Standard Lottie JSON:** launches the installed Bodymovin panel. Select the composition, choose a destination, and click Render inside Bodymovin. Bodymovin is a separate dependency and must be installed in After Effects.
+- **Puppet Motion JSON:** uses this panel's internal PNG Alpha render pipeline and packages every frame into one JSON file. This mode preserves the rendered look of Puppet / mesh deformation, but not editable pins.
+
+The exporter does not yet implement a native Bodymovin replacement. Standard Lottie conversion is delegated to Bodymovin so its supported shape, text, transform, and keyframe features remain compatible with Lottie players.
 
 ## One-time output template
 
@@ -29,9 +36,10 @@ The panel checks that template before rendering.
 
 1. Select/open the composition containing the Puppet animation.
 2. Open the panel and refresh the active composition if needed.
-3. Click **EXPORT PUPPET JSON**.
-4. Choose the JSON destination and wait for rendering/packaging to finish.
-5. Load the resulting JSON in Motion JSON Tester.
+3. Choose **Puppet Motion JSON** in Export Mode.
+4. Click **EXPORT PUPPET JSON**.
+5. Choose the JSON destination and wait for rendering/packaging to finish.
+6. Load the resulting JSON in Motion JSON Tester.
 
 ## Limitations
 

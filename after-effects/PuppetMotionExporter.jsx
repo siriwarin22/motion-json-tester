@@ -7,32 +7,48 @@ then open it from Window > Puppet Motion Exporter.
   var SCRIPT_NAME = "Puppet Motion Exporter";
   function buildUI(thisObj) {
     var win = (thisObj instanceof Panel) ? thisObj : new Window("palette", SCRIPT_NAME, undefined, {resizeable:true});
-    win.orientation = "column"; win.alignChildren = ["fill","top"]; win.spacing = 10; win.margins = 14;
-    var heading = win.add("statictext", undefined, "PUPPET MOTION EXPORTER");
-    heading.graphics.font = ScriptUI.newFont("Arial", "BOLD", 15);
-    win.add("statictext", undefined, "Export Puppet animation to one transparent JSON file.");
-    var compPanel = win.add("panel", undefined, "Composition");
-    compPanel.orientation = "column"; compPanel.alignChildren = ["fill","top"]; compPanel.margins = 10;
-    var compLabel = compPanel.add("statictext", undefined, "Active composition: checking...");
+    // Use one explicit root group. This is more reliable across macOS AE
+    // ScriptUI panel hosts than placing controls directly on the Panel.
+    var root = win.add("group");
+    root.orientation = "column";
+    root.alignChildren = ["fill", "top"];
+    root.alignment = ["fill", "fill"];
+    root.spacing = 10;
+    root.margins = 12;
+
+    var heading = root.add("statictext", undefined, "PUPPET MOTION EXPORTER");
+    var intro = root.add("statictext", undefined, "Export Puppet animation to one transparent JSON file.");
+
+    var compPanel = root.add("panel", undefined, "Composition");
+    compPanel.orientation = "column";
+    compPanel.alignChildren = ["fill", "top"];
+    compPanel.alignment = ["fill", "top"];
+    compPanel.margins = 10;
+    var compLabel = compPanel.add("statictext", undefined, "Select a composition in After Effects.");
     var refresh = compPanel.add("button", undefined, "Refresh active composition");
-    var outPanel = win.add("panel", undefined, "Export");
-    outPanel.orientation = "column"; outPanel.alignChildren = ["fill","top"]; outPanel.margins = 10;
-    var pathText = outPanel.add("statictext", undefined, "Output: choose when exporting");
-    var status = win.add("statictext", undefined, "Ready. Select a composition in After Effects.");
-    status.characters = 48;
-    var exportBtn = win.add("button", undefined, "EXPORT PUPPET JSON");
-    exportBtn.preferredSize.height = 38;
-    var help = win.add("statictext", undefined, "Requires a PNG Sequence output template with RGB + Alpha.", {multiline:true});
-    help.graphics.foregroundColor = help.graphics.newPen(help.graphics.PenType.SOLID_COLOR, [0.65,0.65,0.65], 1);
+
+    var exportPanel = root.add("panel", undefined, "Export");
+    exportPanel.orientation = "column";
+    exportPanel.alignChildren = ["fill", "top"];
+    exportPanel.alignment = ["fill", "top"];
+    exportPanel.margins = 10;
+    var outputLabel = exportPanel.add("statictext", undefined, "Output: JSON file");
+    var exportBtn = exportPanel.add("button", undefined, "EXPORT PUPPET JSON");
+    exportBtn.preferredSize = [280, 42];
+
+    var status = root.add("statictext", undefined, "Ready.");
+    status.characters = 44;
+    var help = root.add("statictext", undefined, "Requires PNG Sequence with RGB + Alpha output template.", {multiline:true});
+
     function getComp() {
-      var c = app.project ? app.project.activeItem : null;
-      if (c && c instanceof CompItem) return c;
-      return null;
+      var item = app.project ? app.project.activeItem : null;
+      return (item && item instanceof CompItem) ? item : null;
     }
     function refreshComp() {
-      var c = getComp();
-      compLabel.text = c ? c.name + "  •  " + c.width + " × " + c.height + "  •  " + c.frameRate + " FPS" : "No active composition. Select a comp first.";
-      exportBtn.enabled = !!c;
+      var comp = getComp();
+      compLabel.text = comp ? comp.name + " | " + comp.width + " x " + comp.height + " | " + comp.frameRate + " FPS" : "No active composition. Select a comp first.";
+      exportBtn.enabled = !!comp;
+      win.layout.layout(true);
     }
     refresh.onClick = refreshComp;
     exportBtn.onClick = function () {
@@ -40,32 +56,27 @@ then open it from Window > Puppet Motion Exporter.
       if (!comp) { alert("Select a composition first."); refreshComp(); return; }
       var outFile = File.saveDialog("Save Puppet Motion JSON", "*.json");
       if (!outFile) return;
-      if (!/\.json$/i.test(outFile.name)) outFile = new File(outFile.fsName + ".json");
-      status.text = "Preparing export..."; win.update();
+      if (!/\\.json$/i.test(outFile.name)) outFile = new File(outFile.fsName + ".json");
+      status.text = "Preparing export...";
+      win.update();
       try {
-        exportComposition(comp, outFile, function (s) { status.text = s; win.update(); });
+        exportComposition(comp, outFile, function (message) {
+          status.text = message;
+          win.update();
+        });
         status.text = "Export complete: " + outFile.name;
-        alert("Puppet Motion JSON exported successfully!\n" + outFile.fsName);
+        alert("Puppet Motion JSON exported successfully!\\n" + outFile.fsName);
       } catch (e) {
         status.text = "Export failed.";
-        alert(SCRIPT_NAME + "\n\n" + e.toString());
+        alert(SCRIPT_NAME + "\\n\\n" + e.toString());
       }
     };
     refreshComp();
-    // Force ScriptUI to calculate and paint all controls in both docked
-    // panels and floating palettes. Some macOS AE builds otherwise show
-    // an empty dark window until a resize event occurs.
-    win.minimumSize = [300, 260];
-    win.preferredSize = [360, 320];
-    win.layout.orientation = "column";
-    win.layout.alignChildren = ["fill", "top"];
-    win.layout.spacing = 10;
-    win.layout.margins = 14;
+    win.minimumSize = [320, 280];
+    win.preferredSize = [380, 340];
     win.layout.layout(true);
     win.layout.resize();
-    win.onResizing = win.onResize = function () {
-      this.layout.resize();
-    };
+    win.onResizing = win.onResize = function () { this.layout.resize(); };
     return win;
   }
 

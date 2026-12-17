@@ -10,10 +10,11 @@
 <div class="mode-tabs">
 <label class="mode-option"><input type="radio" name="mode" value="auto" checked><span><b>Auto</b><small>เลือกวิธีตามงานที่ต้องการ</small></span></label>
 <label class="mode-option"><input type="radio" name="mode" value="lottie"><span><b>Standard Lottie JSON</b><small>Vector / Shape / Text / Keyframes</small></span></label>
-<label class="mode-option"><input type="radio" name="mode" value="puppet"><span><b>Puppet Motion JSON</b><small>Render เป็นเฟรมโปร่งใส เก็บการเคลื่อนไหวที่ Lottie ไม่รองรับ</small></span></label>
+<label class="mode-option"><input type="radio" name="mode" value="puppet-lottie"><span><b>Puppet → Lottie JSON</b><small>แปลง Puppet เป็น Lottie มาตรฐานด้วย Embedded PNG Image Layers</small></span></label>
+<label class="mode-option"><input type="radio" name="mode" value="puppet"><span><b>Puppet Motion JSON · Original</b><small>รูปแบบเฉพาะของเรา สำหรับ Motion JSON Tester</small></span></label>
 </div><div id="modeHelp" class="mode-help">Auto: ใช้ Standard Lottie ผ่าน Bodymovin เมื่อเลือกโหมด Lottie หรือใช้ Puppet JSON สำหรับการเคลื่อนไหวแบบ Deformation</div></section>
 <section class="card"><div class="section-title">EXPORT SETTINGS</div><div class="setting"><label>Range</label><span>Work Area (or full comp if no work area)</span></div><div class="setting"><label>Output</label><span id="outputType">JSON · Auto mode</span></div><div class="setting"><label>Transparency</label><span class="green">● &nbsp; RGB + Alpha</span></div></section>
 <section class="export-card"><button id="export" class="primary" disabled>EXPORT JSON <span>→</span></button><button id="openBodymovin" class="secondary" type="button">Open Bodymovin for Standard Lottie</button><div id="status" class="status">Ready. Select a composition to begin.</div><div class="progress"><div id="progressFill"></div></div></section>
-<div class="note">Standard Lottie JSON uses the Bodymovin exporter for vector-based animations. Puppet Motion JSON renders transparent frames internally and embeds them in one JSON file. Effects or features unsupported by Lottie should use Puppet mode.</div>
+<div class="note">Standard Lottie uses Bodymovin for vector animation. Puppet → Lottie embeds each transparent PNG frame as a timed Lottie image layer, so Lottie players can read it. Original Puppet Motion JSON is a private format for Motion JSON Tester.</div>
 </main>
 <script src="js/main.js"></script></body></html>

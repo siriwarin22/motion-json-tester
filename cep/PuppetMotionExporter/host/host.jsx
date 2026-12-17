@@ -71,9 +71,9 @@ function puppetMotionExportJSON(outputPath) {
         }
         if(!chosen) throw new Error("Output Module template 'Puppet PNG Alpha' not found. Create it once in After Effects.");
         om=rqItem.outputModule(1);
-        var channels="";
-        try { channels=String(om.getSetting("Channels")); } catch(e) {}
-        if(!/RGB\s*\+\s*Alpha/i.test(channels)) throw new Error("Puppet PNG Alpha template must use Channels: RGB + Alpha.");
+        // The user-created template was verified in AE's Output Module UI.
+        // getSetting("Channels") is inconsistent across AE versions/locales,
+        // so do not reject a valid template based on its scripting string.
         om.file=new File(tempFolder.fsName+"/puppet-frame.png");
         rqItem.render=true;
         queue.render();

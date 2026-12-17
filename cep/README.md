@@ -18,7 +18,8 @@ and enables CEP PlayerDebugMode for common CEP runtime versions.
 ## Export modes
 
 - **Auto / Standard Lottie JSON:** launches the installed Bodymovin panel. Select the composition, choose a destination, and click Render inside Bodymovin. Bodymovin is a separate dependency and must be installed in After Effects.
-- **Puppet Motion JSON:** uses this panel's internal PNG Alpha render pipeline and packages every frame into one JSON file. This mode preserves the rendered look of Puppet / mesh deformation, but not editable pins.
+- **Puppet → Lottie JSON:** renders the composition with alpha and embeds each PNG frame as a timed Lottie image layer (`ty: 2`) with an embedded data URI. The result is a Lottie JSON document that Lottie players can load. Puppet deformation is preserved visually, but the frames are raster images, not editable vector paths or Puppet pins.
+- **Puppet Motion JSON · Original:** uses the panel's internal PNG Alpha render pipeline and packages frames in the private `puppet-motion` format. This format is only for Motion JSON Tester; it is not a Lottie file.
 
 The exporter does not yet implement a native Bodymovin replacement. Standard Lottie conversion is delegated to Bodymovin so its supported shape, text, transform, and keyframe features remain compatible with Lottie players.
 
@@ -36,7 +37,7 @@ The panel checks that template before rendering.
 
 1. Select/open the composition containing the Puppet animation.
 2. Open the panel and refresh the active composition if needed.
-3. Choose **Puppet Motion JSON** in Export Mode.
+3. Choose **Puppet → Lottie JSON** to produce a Lottie-compatible file, or **Puppet Motion JSON · Original** only when you specifically need the private Motion JSON Tester format.
 4. Click **EXPORT PUPPET JSON**.
 5. Choose the JSON destination and wait for rendering/packaging to finish.
 6. Load the resulting JSON in Motion JSON Tester.

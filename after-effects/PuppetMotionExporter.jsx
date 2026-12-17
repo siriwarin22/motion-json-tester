@@ -85,10 +85,8 @@ then open it from Window > Puppet Motion Exporter.
       try { if (rqItem) rqItem.remove(); } catch (_) {}
       try { var fs = renderFolder.getFiles(); for (var j=0;j<fs.length;j++) if (fs[j] instanceof File) fs[j].remove(); } catch (_) {}
       try { renderFolder.remove(); } catch (_) {}
-      if (undo) { try { app.endUndoGroup(); } catch (_) {} undo = false; }
     }
     try {
-      app.beginUndoGroup("Puppet Motion Export"); undo = true;
       report("Preparing composition render...");
       rqItem = app.project.renderQueue.items.add(comp);
       var start = comp.workAreaDuration > 0 ? comp.workAreaStart : 0;
